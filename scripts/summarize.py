@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Best-effort counts for academic comparison; does not fabricate findings."""
 import json
 from pathlib import Path

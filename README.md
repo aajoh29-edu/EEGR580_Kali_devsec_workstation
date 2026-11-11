@@ -134,6 +134,14 @@ cat results/scan-exit-codes.csv
 cat results/findings-summary.txt
 ```
 
+To regenerate the summary without running the scanners again, run from the project root:
+
+```bash
+docker compose exec -T toolbox python3 /workspace/scripts/summarize.py
+```
+
+The script uses `/workspace/results` inside the toolbox; do not run it directly on the WSL host.
+
 | Scanner | Target | Evidence |
 |---|---|---|
 | Gitleaks | Dummy token in `app/app.py` (custom rule) | `results/gitleaks.json` |
