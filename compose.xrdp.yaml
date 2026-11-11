@@ -1,0 +1,10 @@
+services:
+  toolbox:
+    ports:
+      - "127.0.0.1:3389:3389"
+    secrets:
+      - rdp_password
+
+secrets:
+  rdp_password:
+    file: ./.secrets/rdp_password

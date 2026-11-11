@@ -1,0 +1,70 @@
+# EEGR 580 research lab only. Not a hardened general-purpose desktop.
+FROM kalilinux/kali-rolling:latest
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONUNBUFFERED=1 \
+    GRYPE_CHECK_FOR_APP_UPDATE=false
+
+# The scanner toolchain and minimal graphical XFCE workstation.
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      vim bash ca-certificates curl git jq unzip coreutils iproute2 openssl \
+      procps util-linux python3 python3-venv python3-pip \
+      nmap tshark wireshark wireshark-common tcpdump \
+      gitleaks trivy zaproxy \
+      xfce4 xfce4-terminal xterm dbus-x11 firefox-esr \
+      tigervnc-standalone-server tigervnc-tools \
+      novnc websockify xrdp xorgxrdp fonts-dejavu-core fonts-liberation libcap2-bin; \
+    setcap cap_net_raw,cap_net_admin=ep "$(command -v dumpcap)"; \
+    sed -i 's|^DefaultWindowManager=.*|DefaultWindowManager=/opt/eegr580/xstartup|' /etc/xrdp/sesman.ini; \
+    sed -i 's|^certificate=.*|certificate=/run/xrdp/cert.pem|; s|^key_file=.*|key_file=/run/xrdp/key.pem|; s|^security_layer=.*|security_layer=tls|' /etc/xrdp/xrdp.ini; \
+    apt-get clean; rm -rf /var/lib/apt/lists/*
+
+# Separate Python environments to avoid Semgrep/Checkov package conflicts.
+RUN set -eux; \
+    python3 -m venv /opt/semgrep; \
+    /opt/semgrep/bin/pip install --no-cache-dir --upgrade pip; \
+    /opt/semgrep/bin/pip install --no-cache-dir semgrep; \
+    ln -s /opt/semgrep/bin/semgrep /usr/local/bin/semgrep; \
+    python3 -m venv /opt/checkov; \
+    /opt/checkov/bin/pip install --no-cache-dir --upgrade pip; \
+    /opt/checkov/bin/pip install --no-cache-dir checkov; \
+    ln -s /opt/checkov/bin/checkov /usr/local/bin/checkov
+
+# Official Anchore installer. Pin versions before reproducibility measurements.
+RUN set -eux; \
+    curl -fsSL --retry 3 https://get.anchore.io/grype -o /tmp/install-grype.sh; \
+    sh /tmp/install-grype.sh -b /usr/local/bin; \
+    rm /tmp/install-grype.sh; \
+    grype version; \
+    gitleaks version; \
+    trivy --version; \
+    semgrep --version; \
+    checkov --version; \
+    nmap --version | head -n 1; \
+    tshark --version | head -n 1; \
+    command -v wireshark; \
+    command -v tigervncserver; \
+    command -v websockify; \
+    command -v xrdp; \
+    command -v xrdp-sesman; \
+    command -v startxfce4; \
+    command -v firefox-esr; \
+    test -f /usr/share/novnc/vnc.html
+
+# Run the graphical desktop as unprivileged user 'kali'. The root entrypoint
+# prepares desktop authentication and starts the desktop services.
+RUN set -eux; \
+    if ! id kali >/dev/null 2>&1; then useradd -m -u 1000 -s /bin/bash kali; fi; \
+    mkdir -p /home/kali/.config/tigervnc; \
+    chown -R kali:kali /home/kali
+
+COPY gui/start-desktop.sh /usr/local/bin/start-desktop.sh
+COPY gui/xstartup /opt/eegr580/xstartup
+RUN chmod 0755 /usr/local/bin/start-desktop.sh /opt/eegr580/xstartup
+
+WORKDIR /workspace
+EXPOSE 6080 3389
+CMD ["/usr/local/bin/start-desktop.sh"]

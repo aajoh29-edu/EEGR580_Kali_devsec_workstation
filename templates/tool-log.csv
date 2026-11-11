@@ -1,0 +1,4 @@
+Date,Update,Tool Used,Commands Executed,Configuration Details,Screenshot Links,Results/Output,Errors/Exit Code,Lessons Learned
+2026-11-10,Update 3,Kali Linux / Docker Compose,"docker compose build --pull; docker compose up -d","Kali rolling toolbox; internal lab_net","screenshots/setup.png","TBD - only enter observed evidence",TBD,"Confirm all tools from versions.txt"
+2026-11-10,Update 3,Nmap,"docker compose exec toolbox bash /workspace/scripts/network-lab.sh","-sT -sV -Pn -p 5000 app","screenshots/nmap.png","TBD",TBD,"Compare observed service against expected port 5000"
+2026-11-10,Update 3,Wireshark TShark,"tshark -i eth0 -f 'tcp port 5000'","Internal container HTTP traffic","screenshots/wireshark.png","TBD",TBD,"Document packet counts and HTTP behavior"

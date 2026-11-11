@@ -1,0 +1,9 @@
+title = "EEGR580 isolated lab: built-in rules and nonfunctional class marker"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "eegr580-fake-lab-token"
+description = "Intentionally fake token for the EEGR 580 research lab"
+regex = '''EEGR580-DEMO-[A-Z0-9-]{12,}'''
+keywords = ["EEGR580-DEMO"]

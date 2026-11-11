@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+secret=/run/secrets/vnc_password
+if [[ ! -r "$secret" ]]; then
+  echo 'ERROR: VNC password secret missing. Run bash scripts/set-vnc-password.sh on the WSL host first.' >&2
+  exit 1
+fi
+
+# Traditional VNC authentication considers only the first eight characters.
+password="$(tr -d '\r\n' < "$secret")"
+if [[ ${#password} -lt 6 || ${#password} -gt 8 ]]; then
+  echo 'ERROR: Use a 6-to-8-character VNC password. Only the first 8 are meaningful.' >&2
+  exit 1
+fi
+unset password
+
+home=/home/kali
+config="$home/.config/tigervnc"
+install -d -m 0700 -o kali -g kali "$config"
+install -m 0755 -o kali -g kali /opt/eegr580/xstartup "$config/xstartup"
+umask 077
+vncpasswd_binary="$(command -v tigervncpasswd || command -v vncpasswd)"
+"$vncpasswd_binary" -f < "$secret" > "$config/passwd"
+chown kali:kali "$config/passwd"
+chmod 0600 "$config/passwd"
+
+# Add beginner-friendly application launchers to the persistent Kali desktop.
+install -d -m 0755 -o kali -g kali "$home/Desktop"
+cat > "$home/Desktop/EEGR580-Lab-Target.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=EEGR 580 Flask Lab
+Comment=Open the internal classroom test application
+Exec=firefox-esr http://app:5000/
+Icon=web-browser
+Terminal=false
+Categories=Network;
+DESKTOP
+cat > "$home/Desktop/EEGR580-Wireshark.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Wireshark
+Comment=Open Wireshark (PCAP analysis)
+Exec=wireshark
+Icon=wireshark
+Terminal=false
+Categories=Network;
+DESKTOP
+chmod 0755 "$home/Desktop/"*.desktop
+chown kali:kali "$home/Desktop/"*.desktop
+
+# The VNC server only listens on the container loopback interface, not the LAN.
+runuser -u kali -- env HOME="$home" USER=kali \
+  tigervncserver :1 -localhost yes -SecurityTypes VncAuth \
+  -PasswordFile "$config/passwd" \
+  -geometry "${VNC_GEOMETRY:-1440x900}" -depth 24 \
+  -xstartup "$config/xstartup" -desktop EEGR580-Kali
+
+# Wait for the VNC socket; port 5901 is NEVER published to the host.
+ready=0
+for i in $(seq 1 30); do
+  if (echo > /dev/tcp/127.0.0.1/5901) >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+if [[ $ready != 1 ]]; then
+  echo 'ERROR: VNC did not start; inspect docker compose logs toolbox.' >&2
+  exit 1
+fi
+
+echo 'Kali XFCE desktop is ready at http://127.0.0.1:6080/vnc.html'
+echo 'NoVNC listens inside the container; Compose publishes only Windows localhost:6080.'
+exec websockify --web /usr/share/novnc 0.0.0.0:6080 127.0.0.1:5901

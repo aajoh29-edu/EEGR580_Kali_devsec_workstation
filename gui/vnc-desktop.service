@@ -1,0 +1,13 @@
+[Unit]
+Description=Kali GUI VNC and noVNC Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+# The image uses this same launcher when systemd is enabled externally.
+ExecStart=/usr/local/bin/start-desktop.sh
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

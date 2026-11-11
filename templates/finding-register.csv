@@ -1,0 +1,3 @@
+Finding ID,Date,Tool,Asset,Finding Category,Title,Severity,File or Package,CVE/CWE/Policy,Raw Report,Confirmed (Yes/No/TBD),Remediation,Rescan Status,Notes
+LAB-001,,,,Hardcoded secret,,,,,results/gitleaks.json,TBD,Move credentials to secret store,TBD,Only a fabricated lab marker is used
+LAB-002,,,,Container configuration,Root process,,,,results/checkov.json,TBD,Specify non-root USER,TBD,Intentionally insecure Dockerfile

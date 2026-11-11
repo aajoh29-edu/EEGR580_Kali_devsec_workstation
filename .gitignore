@@ -1,0 +1,12 @@
+# Local results, pcap, scan reports, and source archives should not be committed.
+results/*
+!results/.gitkeep
+screenshots/*
+!screenshots/.gitkeep
+*.pcap
+*.pcapng
+__pycache__/
+*.pyc
+.venv/
+.env
+.secrets/

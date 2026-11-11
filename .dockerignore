@@ -1,0 +1,6 @@
+results
+screenshots
+.git
+*.zip
+__pycache__
+.secrets

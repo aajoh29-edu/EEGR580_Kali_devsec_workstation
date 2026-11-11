@@ -1,0 +1,71 @@
+name: eegr580-devsecops-gui
+services:
+  toolbox:
+    build:
+      context: .
+      dockerfile: Dockerfile.toolbox
+    image: eegr580-kali-gui-toolbox:lab
+    depends_on:
+      - app
+    init: true
+    stdin_open: true
+    tty: true
+    # Only publish browser desktop to the local Windows/WSL machine.
+    ports:
+      - "127.0.0.1:6080:6080"
+    secrets:
+      - vnc_password
+    environment:
+      VNC_GEOMETRY: "1440x900"
+    # NET_RAW and NET_ADMIN permit lab-only TShark capture via docker exec.
+    # No --privileged, host networking, or Docker daemon socket is used.
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./app:/workspace/app:ro
+      - ./config:/workspace/config:ro
+      - ./rules:/workspace/rules:ro
+      - ./scripts:/workspace/scripts:ro
+      - ./results:/workspace/results
+      - ./screenshots:/workspace/screenshots
+      - kali_home:/home/kali
+      - trivy_cache:/root/.cache/trivy
+      - grype_cache:/root/.cache/grype
+    networks:
+      - lab_net
+      - update_net
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    image: eegr580-vulnerable-flask:lab
+    # Deliberately vulnerable training target. NO host port is published.
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 96
+    mem_limit: 512m
+    networks:
+      - lab_net
+    restart: unless-stopped
+
+networks:
+  lab_net:
+    internal: true
+  update_net: {}
+
+secrets:
+  vnc_password:
+    file: ./.secrets/vnc_password
+
+volumes:
+  kali_home: {}
+  trivy_cache: {}
+  grype_cache: {}

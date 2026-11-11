@@ -1,0 +1,66 @@
+# EEGR 580 research lab only. Not a hardened general-purpose desktop.
+FROM kalilinux/kali-rolling:latest
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONUNBUFFERED=1 \
+    GRYPE_CHECK_FOR_APP_UPDATE=false
+
+# The scanner toolchain and minimal graphical XFCE workstation.
+# No systemd/desktop login manager is needed for VNC-based sessions.
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      bash ca-certificates curl git jq unzip coreutils iproute2 \
+      procps util-linux python3 python3-venv python3-pip \
+      nmap tshark wireshark wireshark-common tcpdump \
+      gitleaks trivy zaproxy \
+      xfce4 xfce4-terminal xterm dbus-x11 firefox-esr \
+      tigervnc-standalone-server tigervnc-tools \
+      novnc websockify fonts-dejavu-core fonts-liberation; \
+    apt-get clean; rm -rf /var/lib/apt/lists/*
+
+# Separate Python environments to avoid Semgrep/Checkov package conflicts.
+RUN set -eux; \
+    python3 -m venv /opt/semgrep; \
+    /opt/semgrep/bin/pip install --no-cache-dir --upgrade pip; \
+    /opt/semgrep/bin/pip install --no-cache-dir semgrep; \
+    ln -s /opt/semgrep/bin/semgrep /usr/local/bin/semgrep; \
+    python3 -m venv /opt/checkov; \
+    /opt/checkov/bin/pip install --no-cache-dir --upgrade pip; \
+    /opt/checkov/bin/pip install --no-cache-dir checkov; \
+    ln -s /opt/checkov/bin/checkov /usr/local/bin/checkov
+
+# Official Anchore installer. Pin versions before reproducibility measurements.
+RUN set -eux; \
+    curl -fsSL --retry 3 https://get.anchore.io/grype -o /tmp/install-grype.sh; \
+    sh /tmp/install-grype.sh -b /usr/local/bin; \
+    rm /tmp/install-grype.sh; \
+    grype version; \
+    gitleaks version; \
+    trivy --version; \
+    semgrep --version; \
+    checkov --version; \
+    nmap --version | head -n 1; \
+    tshark --version | head -n 1; \
+    command -v wireshark; \
+    command -v tigervncserver; \
+    command -v websockify; \
+    command -v startxfce4; \
+    command -v firefox-esr; \
+    test -f /usr/share/novnc/vnc.html
+
+# Run the graphical desktop as unprivileged user 'kali'. Root remains available
+# solely through controlled docker compose exec for lab-only network captures.
+RUN set -eux; \
+    if ! id kali >/dev/null 2>&1; then useradd -m -u 1000 -s /bin/bash kali; fi; \
+    mkdir -p /home/kali/.config/tigervnc; \
+    chown -R kali:kali /home/kali
+
+COPY gui/start-desktop.sh /usr/local/bin/start-desktop.sh
+COPY gui/xstartup /opt/eegr580/xstartup
+RUN chmod 0755 /usr/local/bin/start-desktop.sh /opt/eegr580/xstartup
+
+WORKDIR /workspace
+EXPOSE 6080
+CMD ["/usr/local/bin/start-desktop.sh"]
