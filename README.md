@@ -1,8 +1,7 @@
 # EEGR 580-480 — Kali GUI Workstation + Containerized DevSecOps Security Lab
 
 **Topic 22:** Container and DevSecOps Security  
-**Student:** Aaron Johnson  
-**Primary deliverables:** Update 2 (Background & Tool Selection), Update 3 (Lab Setup & First Experiments), and weekly Lab Notebook  
+**Student:** Aaron Johnson   
 **Designed for:** Windows 11 + Docker Desktop (WSL2 backend) + Ubuntu WSL shell + VS Code + browser-based Kali XFCE desktop
 
 > **Important:** This is an isolated classroom lab with deliberately insecure training software. Never publish the app to the Internet or use the sample credentials in real systems. Only scan this project's own containers. The findings tables are placeholders until you run and verify the scans.
@@ -19,7 +18,7 @@
 
 ## START HERE — Open the Kali graphical workstation
 
-**Read [`GUI_SETUP_GUIDE.md`](GUI_SETUP_GUIDE.md) first.** That tutorial includes the complete graphical installation and troubleshooting steps, including the earlier `toolkbox` typo and service startup errors.
+**Read [`GUI_SETUP_GUIDE.md`](GUI_SETUP_GUIDE.md) first.** That tutorial includes the complete graphical installation and troubleshooting steps.
 
 From Ubuntu WSL, inside the project folder containing `compose.yaml`:
 
@@ -61,16 +60,6 @@ RDP is bound to Windows localhost only. The RDP password is the container's `kal
    docker version
    docker compose version
    docker run --rm hello-world
-   ```
-
-5. Move this extracted project into the WSL Linux filesystem, e.g. `~/projects/eegr580-container-lab/`, **not** `/mnt/c/...`, for better bind-mount performance. If ZIP is in Windows Downloads:
-
-   ```bash
-   mkdir -p ~/projects/eegr580-container-lab
-   cd ~/projects/eegr580-container-lab
-   # Example: adjust Windows user and filename to match your Downloads folder:
-   # unzip '/mnt/c/Users/YOUR_WINDOWS_USERNAME/Downloads/EEGR580_Containerized_DevSecOps_Lab_Kit.zip'
-   # cd EEGR580_Containerized_DevSecOps_Lab
    ```
 
    If you downloaded/extracted the project directly through VS Code or Linux, open its root folder—the one containing `compose.yaml`.
@@ -152,7 +141,7 @@ The script uses `/workspace/results` inside the toolbox; do not run it directly 
 
 **Important:** Scanner exit code `1` may mean vulnerabilities were found; a missing/invalid JSON report or a traceback usually indicates an error. Never convert a failed scanner command into a fabricated finding. Inspect matching `.stderr.log` and JSON files. Different scanners may detect different sets of issues even when working correctly.
 
-## D. Update 3 — Nmap + Wireshark/TShark experiment
+## D.  Nmap + Wireshark/TShark experiment
 
 ```bash
 # 1. Confirm the application is reachable INSIDE Compose
@@ -210,17 +199,6 @@ docker compose exec -T toolbox chown -R "$(id -u):$(id -g)" /workspace/results /
 
 Run this after finishing scans, not while a capture is running.
 
-## H. Weekly slides and lab notebook evidence
-
-For each 5-minute update, use **5 slides**: 1. Title, 2. Progress, 3. Tools in action (real screenshots), 4. Challenges, 5. Next steps.
-
-- **Update 2:** research, tool mapping, Kali container build design, verified installed versions if you have run the build.
-- **Update 3:** actual Compose status, Nmap result, TShark packet evidence, baseline code scans.
-- **Update 4:** raw findings comparison, vulnerability classification, first fixes / repeat scans.
-- **Update 5:** CI/CD and DefectDojo progress, blockers.
-- **Update 6:** baseline versus remediation, final evaluation, and mitigations.
-
-The professor requires at least **three classroom tools** (Kali Linux, Nmap, Wireshark here) plus research tools. Record actual commands, versions, findings, and screenshots for each. See `templates/tool-log.md` and `templates/tool-log.csv`.
 
 ## I. Stop, rebuild, and troubleshoot
 

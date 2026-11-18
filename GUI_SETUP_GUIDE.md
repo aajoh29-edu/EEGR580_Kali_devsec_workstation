@@ -41,7 +41,7 @@ If Docker commands say `Cannot connect to Docker daemon`, restart Docker Desktop
 2. In Ubuntu/WSL:
 
 ```bash
-cd /mnt/d/EEGR580_Kali_GUI_Workstation
+cd /mnt/d/projects/EEGR580_Kali_devsec_workstation
 ls compose.yaml Dockerfile.toolbox gui/start-desktop.sh
 ```
 
@@ -49,8 +49,8 @@ ls compose.yaml Dockerfile.toolbox gui/start-desktop.sh
 
 ```bash
 mkdir -p ~/projects
-cp -a /mnt/d/EEGR580_Kali_GUI_Workstation ~/projects/
-cd ~/projects/EEGR580_Kali_GUI_Workstation
+cp -a /mnt/d/projects/EEGR580_Kali_devsec_workstation ~/projects/
+cd ~/projects/EEGR580_Kali_devsec_workstation
 pwd
 ```
 
@@ -213,7 +213,7 @@ Now, from the **graphical Kali workstation**, open **Applications â†’ Internet â
 wireshark /workspace/results/flask-traffic.pcapng
 ```
 
-You can filter the capture with `tcp.port == 5000` or `http`. Save a real screenshot in `screenshots/` for your **Update 3: Lab Setup & First Experiments** slide. This approach uses TShark for capture and Wireshark GUI for analysis; the non-root GUI desktop may not have permission to capture packets directly. You do **not** need privileged Docker mode or `docker.sock` access for the experiment.
+You can filter the capture with `tcp.port == 5000` or `http`. Save a real screenshot in `screenshots/`
 
 ## 9. Image scanner comparison (optional next experiment)
 
