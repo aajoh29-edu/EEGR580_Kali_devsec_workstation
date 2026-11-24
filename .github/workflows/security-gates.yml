@@ -1,0 +1,107 @@
+name: security-gates
+
+on:
+  pull_request:
+    paths:
+      - 'app_remediated/**'
+      - 'rules/**'
+      - 'scripts/**'
+      - '.github/workflows/security-gates.yml'
+  push:
+    branches:
+      - main
+      - eegr580-remediation-validation
+    paths:
+      - 'app_remediated/**'
+      - 'rules/**'
+      - 'scripts/**'
+      - '.github/workflows/security-gates.yml'
+  workflow_dispatch:
+    inputs:
+      run_zap:
+        description: 'Run optional ZAP baseline in CI'
+        required: false
+        default: 'false'
+      run_defectdojo_import:
+        description: 'Run optional DefectDojo import'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare output directories
+        run: mkdir -p results/ci/baseline results/ci/remediated results/ci/optional
+
+      - name: Validate expected gate failure (intentional fixture)
+        run: bash scripts/verify-security-gates.sh --mode baseline --output-dir results/ci/baseline
+
+      - name: Validate remediated gate pass
+        run: bash scripts/verify-security-gates.sh --mode remediated --output-dir results/ci/remediated
+
+      - name: Run remediated smoke test
+        run: |
+          docker build -t eegr580-remediated:smoke -f app_remediated/Dockerfile app_remediated
+          cid="$(docker run -d -p 5000:5000 eegr580-remediated:smoke)"
+          trap "docker rm -f $cid >/dev/null 2>&1 || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5000/health > results/ci/remediated/smoke-health.json; then
+              break
+            fi
+            sleep 1
+          done
+          test -s results/ci/remediated/smoke-health.json
+
+      - name: Run Gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0 \
+            dir --no-banner --redact=100 --config /repo/config/gitleaks.toml \
+            --report-format json --report-path /repo/results/ci/remediated/gitleaks.json /repo/app_remediated
+
+      - name: Run Checkov (Dockerfile)
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo bridgecrew/checkov:3.2.380 \
+            --file /repo/app_remediated/Dockerfile --framework dockerfile --quiet --compact \
+            --output json > results/ci/remediated/checkov.json
+
+      - name: Build remediated image
+        run: docker build -t eegr580-remediated:ci -f app_remediated/Dockerfile app_remediated
+
+      - name: Generate CycloneDX SBOM (Trivy)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/results/ci:/out" aquasec/trivy:0.57.1 \
+            image --format cyclonedx --output /out/remediated-sbom.cdx.json eegr580-remediated:ci
+
+      - name: Optional ZAP baseline
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_zap == 'true' }}
+        run: bash scripts/run-zap-baseline.sh --output-root results/ci/optional/zap
+
+      - name: Optional DefectDojo import
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_defectdojo_import == 'true' }}
+        env:
+          DEFECTDOJO_URL: ${{ secrets.DEFECTDOJO_URL }}
+          DEFECTDOJO_TOKEN: ${{ secrets.DEFECTDOJO_TOKEN }}
+          DEFECTDOJO_ENGAGEMENT_ID: ${{ secrets.DEFECTDOJO_ENGAGEMENT_ID }}
+        run: |
+          if [[ -z "${DEFECTDOJO_ENGAGEMENT_ID:-}" ]]; then
+            echo "DEFECTDOJO_ENGAGEMENT_ID secret is required for import." >&2
+            exit 1
+          fi
+          python3 scripts/import-defectdojo.py \
+            --engagement-id "$DEFECTDOJO_ENGAGEMENT_ID" \
+            --reports-dir results/ci
+
+      - name: Upload security artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-gates-artifacts
+          path: results/ci
+          if-no-files-found: warn

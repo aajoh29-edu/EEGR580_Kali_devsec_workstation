@@ -1,0 +1,22 @@
+[
+ {
+  "RuleID": "eegr580-fake-lab-token",
+  "Description": "Intentionally fake token for the EEGR 580 research lab",
+  "StartLine": 7,
+  "EndLine": 7,
+  "StartColumn": 15,
+  "EndColumn": 50,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "File": "/workspace/app/app.py",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.284528,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "/workspace/app/app.py:eegr580-fake-lab-token:7"
+ }
+]

@@ -1,0 +1,10 @@
+Starting Nmap 7.991 ( https://nmap.org ) at 2026-11-11 19:05 +0000
+Nmap scan report for app (172.23.0.2)
+Host is up (0.0000080s latency).
+rDNS record for 172.23.0.2: eegr580-devsecops-gui-app-1.eegr580-devsecops-gui_lab_net
+
+PORT     STATE SERVICE VERSION
+5000/tcp open  http    Werkzeug httpd 2.2.3 (Python 3.11.18)
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 6.66 seconds

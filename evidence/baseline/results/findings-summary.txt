@@ -1,0 +1,9 @@
+EEGR 580 Security Findings Summary | UTC 2026-11-11T19:12:27.219216+00:00
+NOTE: counts are raw findings, NOT normalized across scanners.
+gitleaks.json: leaks=1
+semgrep.json: matches=1
+checkov.json: failed_checks=2
+trivy-fs.json: CVEs=23; secrets=0; misconfigs=2
+grype-fs.json: vulnerability_matches=23
+trivy-image.json: CVEs=378; secrets=0; misconfigs=0
+grype-image.json: vulnerability_matches=381

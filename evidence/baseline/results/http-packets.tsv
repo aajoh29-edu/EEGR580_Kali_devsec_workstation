@@ -1,0 +1,10 @@
+4	172.23.0.3	172.23.0.2	GET	/echo?value=lab1	
+8	172.23.0.2	172.23.0.3		/echo?value=lab1	200
+16	172.23.0.3	172.23.0.2	GET	/echo?value=lab2	
+20	172.23.0.2	172.23.0.3		/echo?value=lab2	200
+28	172.23.0.3	172.23.0.2	GET	/echo?value=lab3	
+32	172.23.0.2	172.23.0.3		/echo?value=lab3	200
+40	172.23.0.3	172.23.0.2	GET	/echo?value=lab4	
+44	172.23.0.2	172.23.0.3		/echo?value=lab4	200
+52	172.23.0.3	172.23.0.2	GET	/echo?value=lab5	
+56	172.23.0.2	172.23.0.3		/echo?value=lab5	200

@@ -1,0 +1,11 @@
+report_claim,evidence_artifacts,notes
+"Baseline vulnerable dependencies are preserved","evidence/baseline/app/requirements.txt; evidence/baseline/manifest-sha256.csv","Immutable baseline with hashes"
+"Semgrep and Gitleaks baseline findings were measured","results/semgrep.json; results/gitleaks.json; results/scan-exit-codes.csv","Measured on 2026-11-11"
+"Filesystem CVE count baseline is 23","results/trivy-fs.json; results/grype-fs.json; results/findings-summary.txt","Both scanners reported 23"
+"Image scans show higher counts than filesystem scans","results/trivy-image.json; results/grype-image.json; results/image-exit-codes.csv","Includes OS package vulnerabilities"
+"Container hardening control failures were detected","results/checkov.json; results/report-assets/checkov_failed_checks.csv","Missing HEALTHCHECK and non-root user"
+"Runtime service footprint was validated","results/nmap-app.txt; results/http-packets.tsv; results/flask-traffic.pcapng","TCP/5000 and HTTP transaction evidence"
+"Tool versions were logged","results/versions.txt","Supports reproducibility"
+"Baseline artifact integrity was preserved","evidence/baseline/manifest-sha256.csv","SHA-256 manifest"
+"Gate implementation exists with partial runtime validation pending","scripts/verify-security-gates.sh; scripts/run-security-demo.sh; .github/workflows/security-gates.yml; docs/AGENT_PROGRESS.md","Blocked by docker daemon in current environment"
+"Report figures are generated from measured files","scripts/build-report-assets.py; results/report-assets/*","No fabricated remediated counts"

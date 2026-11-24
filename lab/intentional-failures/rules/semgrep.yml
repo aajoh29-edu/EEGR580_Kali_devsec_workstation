@@ -1,0 +1,11 @@
+rules:
+  - id: eegr580-flask-hardcoded-secret-key
+    message: "Review Flask SECRET_KEY assignment: hardcoded secrets must be moved to external configuration."
+    languages: [python]
+    severity: WARNING
+    patterns:
+      - pattern: app.config["SECRET_KEY"] = $VALUE
+    metadata:
+      category: security
+      technology: [flask]
+      confidence: HIGH

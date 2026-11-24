@@ -1,0 +1,6 @@
+timestamp_utc,tool,exit_code,report_path
+2026-11-11T19:02:05Z,gitleaks,1,results/gitleaks.json
+2026-11-11T19:02:05Z,semgrep,0,results/semgrep.json
+2026-11-11T19:02:06Z,checkov,1,results/checkov.json
+2026-11-11T19:02:08Z,trivy-filesystem,0,results/trivy-fs.json
+2026-11-11T19:02:21Z,grype-filesystem,0,results/grype-fs.json

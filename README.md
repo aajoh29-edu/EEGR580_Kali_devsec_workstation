@@ -189,6 +189,34 @@ ls -lh results/zap-report.html
 
 ZAP runs headless inside Kali, against the **internal** `http://app:5000/` URL. It can take longer than static scans and use additional memory because it starts Java. Review `results/zap.stderr.log` if it fails. This is a lab-only quick scan; do not point it at external sites.
 
+## F2. Before/after remediation demonstration (baseline vs remediated)
+
+The repository now separates intentional vulnerabilities from remediated validation:
+
+- Baseline fixture: `lab/intentional-failures/`
+- Immutable baseline snapshot: `evidence/baseline/`
+- Remediated application target: `app_remediated/`
+
+Run the full demonstration from WSL:
+
+```bash
+bash scripts/run-security-demo.sh
+```
+
+Run individual phases:
+
+```bash
+bash scripts/demo-failure.sh
+bash scripts/demo-remediation.sh
+python3 scripts/compare-scans.py --baseline-dir <baseline-dir> --remediated-dir <remediated-dir> --out-dir <out-dir>
+```
+
+Run OWASP ZAP baseline (local authorized target only):
+
+```bash
+bash scripts/run-zap-baseline.sh
+```
+
 ## G. After scanning: fix result directory ownership if needed
 
 Since the default `docker compose exec toolbox` sessions run as root to support packet capture; the XFCE GUI session runs as non-root `kali`, files may be root-owned on the WSL host. From the project root:

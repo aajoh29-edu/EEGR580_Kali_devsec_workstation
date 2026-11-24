@@ -1,0 +1,3 @@
+timestamp_utc,tool,exit_code,report_path
+2026-11-11T19:12:24Z,trivy-image,0,results/trivy-image.json
+2026-11-11T19:12:27Z,grype-image,0,results/grype-image.json
