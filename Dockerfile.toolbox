@@ -8,20 +8,34 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # The scanner toolchain and minimal graphical XFCE workstation.
 RUN set -eux; \
+    sed -i 's|http://http\.kali\.org/kali|http://kali.download/kali|g; s|http://kali\.mirror\.rafal\.ca/kali|http://kali.download/kali|g' /etc/apt/sources.list /etc/apt/sources.list.d/*.list 2>/dev/null || true; \
     apt-get update; \
-    apt-get install -y --no-install-recommends \
-      vim bash ca-certificates curl git jq unzip coreutils iproute2 openssl \
-      procps util-linux python3 python3-venv python3-pip \
-      nmap tshark wireshark wireshark-common tcpdump kali-linux-headless \
-      gitleaks trivy zaproxy metasploit-framework git \
-      xfce4 xfce4-terminal xterm dbus-x11 firefox-esr \
-      tigervnc-standalone-server tigervnc-tools curl \
-      novnc websockify xrdp xorgxrdp fonts-dejavu-core fonts-liberation libcap2-bin; \
+    for attempt in 1 2 3 4 5; do \
+      if apt-get install -y --no-install-recommends --fix-missing \
+        -o Acquire::Retries=5 \
+        -o Acquire::http::Timeout=30 \
+        -o Acquire::https::Timeout=30 \
+        vim bash ca-certificates curl git jq unzip coreutils iproute2 openssl \
+        procps util-linux python3 python3-venv python3-pip \
+        nmap tshark wireshark wireshark-common tcpdump kali-linux-headless \
+        gitleaks trivy zaproxy metasploit-framework git \
+        xfce4 xfce4-terminal xterm dbus-x11 firefox-esr \
+        tigervnc-standalone-server tigervnc-tools curl \
+        novnc websockify xrdp xorgxrdp fonts-dejavu-core fonts-liberation libcap2-bin; then \
+        break; \
+      fi; \
+      if [ "$attempt" -eq 5 ]; then \
+        exit 1; \
+      fi; \
+      apt-get update; \
+      sleep 10; \
+    done; \
     setcap cap_net_raw,cap_net_admin=ep "$(command -v dumpcap)"; \
     sed -i 's|^DefaultWindowManager=.*|DefaultWindowManager=/opt/eegr580/xstartup|' /etc/xrdp/sesman.ini; \
     sed -i 's|^certificate=.*|certificate=/run/xrdp/cert.pem|; s|^key_file=.*|key_file=/run/xrdp/key.pem|; s|^security_layer=.*|security_layer=tls|' /etc/xrdp/xrdp.ini; \
-    apt-get autoremove --purge -y &&apt-get clean  \
-    rm -rf /var/lib/apt/lists/* 
+    apt-get autoremove --purge -y; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*
     
 
 # Separate Python environments to avoid Semgrep/Checkov package conflicts.
